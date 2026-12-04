@@ -7,7 +7,7 @@ The course has two layers:
 - **Applied:** multilayer perceptrons for classification and regression, hyperparameter optimization, convolutional networks, recurrent networks, transformers, SAITS for time-series imputation, autoencoders, GANs and transfer learning.
 - **How networks actually work:** what a ReLU network computes (folds and flat regions), why the smallest network that can represent a solution is usually the hardest to train, why depth needs residual connections, and how data leakage produces results that do not hold. The star-shaped region lab is the common thread.
 
-Instructor solutions for the labs are kept outside this repository.
+Solved versions of the star and leakage labs are on the course site (Solution column in the Labs table). The Colab labs include a reference solution in the notebook itself.
 
 This is the English edition of [rna-online](https://github.com/marsgr6/rna-online) (Spanish), revised and extended.
 
@@ -38,15 +38,15 @@ This is the English edition of [rna-online](https://github.com/marsgr6/rna-onlin
 
 ## Labs
 
-| Week | Lab (HTML) | Notebook | Topics |
-| :---: | --- | --- | --- |
-| 2–3 | [The star: what is a network really doing?](https://marsgr6.github.io/neural-nets-online/html/labs/star_origami_lab.html) | [.ipynb](labs/star_origami_lab.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/star_origami_lab.ipynb) | Shallow vs. deep networks, representation vs. optimization, residual connections. Week 2: Parts 1, 2, 5, 6. Week 3: Parts 3, 4 |
-| 2 | [Data leakage](https://marsgr6.github.io/neural-nets-online/html/labs/leakage_lab.html) | [.ipynb](labs/leakage_lab.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/leakage_lab.ipynb) | Target leakage, preprocessing before the split, temporal leakage |
-| 1 | [Classification and regression (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week1_classification_regression.html) | [.ipynb](labs/colab_week1_classification_regression.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week1_classification_regression.ipynb) | Wine and Diabetes datasets |
-| 2 | [Hyperparameter optimization (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week2_hpo.html) | [.ipynb](labs/colab_week2_hpo.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week2_hpo.ipynb) | Cross-validation and grid search for MLPs |
-| 3 | [CNN on Fashion-MNIST (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week3_cnn_fashion_mnist.html) | [.ipynb](labs/colab_week3_cnn_fashion_mnist.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week3_cnn_fashion_mnist.ipynb) | Image classification |
-| 4 | [LSTM for time series (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week4_lstm.html) | [.ipynb](labs/colab_week4_lstm.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week4_lstm.ipynb) | Forecasting web visits |
-| 4 | [SAITS and transformers (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week4_saits_transformers.html) | [.ipynb](labs/colab_week4_saits_transformers.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week4_saits_transformers.ipynb) | Imputation and forecasting |
+| Week | Lab (HTML) | Notebook | Solution | Topics |
+| :---: | --- | --- | --- | --- |
+| 2–3 | [The star: what is a network really doing?](https://marsgr6.github.io/neural-nets-online/html/labs/star_origami_lab.html) | [.ipynb](labs/star_origami_lab.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/star_origami_lab.ipynb) | [See solution](https://marsgr6.github.io/neural-nets-online/html/solutions/star_origami_lab_solutions.html) | Shallow vs. deep networks, representation vs. optimization, residual connections. Week 2: Parts 1, 2, 5, 6. Week 3: Parts 3, 4 |
+| 2 | [Data leakage](https://marsgr6.github.io/neural-nets-online/html/labs/leakage_lab.html) | [.ipynb](labs/leakage_lab.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/leakage_lab.ipynb) | [See solution](https://marsgr6.github.io/neural-nets-online/html/solutions/leakage_lab_solutions.html) | Target leakage, preprocessing before the split, temporal leakage |
+| 1 | [Classification and regression (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week1_classification_regression.html) | [.ipynb](labs/colab_week1_classification_regression.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week1_classification_regression.ipynb) | In the notebook | Wine and Diabetes datasets |
+| 2 | [Hyperparameter optimization (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week2_hpo.html) | [.ipynb](labs/colab_week2_hpo.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week2_hpo.ipynb) | In the notebook | Cross-validation and grid search for MLPs |
+| 3 | [CNN on Fashion-MNIST (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week3_cnn_fashion_mnist.html) | [.ipynb](labs/colab_week3_cnn_fashion_mnist.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week3_cnn_fashion_mnist.ipynb) | In the notebook | Image classification |
+| 4 | [LSTM for time series (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week4_lstm.html) | [.ipynb](labs/colab_week4_lstm.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week4_lstm.ipynb) | In the notebook | Forecasting web visits |
+| 4 | [SAITS and transformers (Colab)](https://marsgr6.github.io/neural-nets-online/html/labs/colab_week4_saits_transformers.html) | [.ipynb](labs/colab_week4_saits_transformers.ipynb) · [Colab](https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week4_saits_transformers.ipynb) | In the notebook | Imputation and forecasting |
 
 Reference: [Neural network debugging cheat sheet](https://marsgr6.github.io/neural-nets-online/html/labs/nn_debugging_cheatsheet.html) ([Markdown](labs/nn_debugging_cheatsheet.md)).
 

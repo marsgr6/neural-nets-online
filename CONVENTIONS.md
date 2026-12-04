@@ -45,7 +45,7 @@ Rules every notebook, lab, assignment and manual chapter in this repository foll
 
 - Lecture notebooks: `weekN/NN_topic.ipynb` (e.g. `week1/01_from_neurons_to_mlp.ipynb`).
 - Labs: `labs/`. Assignments: `assignments/assignment_N.ipynb`.
-- Instructor solutions: `instructor/` (git-ignored, never published).
+- Lab solutions: solved notebooks in `instructor/` (git-ignored). `tools/build_site.py` publishes only their HTML version, to `html/solutions/`; list a new one in its `SOLUTIONS` dictionary.
 - Notebooks are committed **with outputs** from a clean run.
 - The course site (GitHub Pages, `https://marsgr6.github.io/neural-nets-online/`) is served from the `main` branch root. After changing a notebook, the README or `labs/*.md`, rebuild it and commit the result:
   ```bash

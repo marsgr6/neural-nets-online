@@ -7,6 +7,8 @@ Run from the repository root after the notebooks have been executed:
 Output:
     html/<folder>/<name>.html   one page per notebook in week*/, labs/ and assignments/,
                                 and per Markdown page in labs/
+    html/solutions/<lab>_solutions.html
+                                solved labs, from instructor/ (only the HTML is published)
     index.html                  course home page, built from README.md
 
 Notebooks are converted as they are stored (with their outputs); nothing is executed.
@@ -28,6 +30,9 @@ SITE = f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}/"
 GITHUB = f"https://github.com/{REPO}/blob/main/"
 COLAB = f"https://colab.research.google.com/github/{REPO}/blob/main/"
 SOURCES = ["week1", "week2", "week3", "week4", "labs", "assignments"]
+# Lab -> solved notebook. Solution pages are built only where the solved notebook exists locally.
+SOLUTIONS = {"labs/star_origami_lab.ipynb": "instructor/star_origami_lab_SOLUTIONS.ipynb",
+             "labs/leakage_lab.ipynb": "instructor/leakage_lab_SOLUTIONS.ipynb"}
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:'
@@ -71,20 +76,40 @@ def link_ipynb_to_html(text):
     return re.sub(r'href="((?!https?:)[^"]+)\.(ipynb|md)"', r'href="\1.html"', text)
 
 
+def notebook_page(nb, title, nav, exporter):
+    body, _ = exporter.from_notebook_node(nb, resources={"metadata": {"name": title}})
+    body = link_ipynb_to_html(body)            # before the navigation bar, whose links stay as they are
+    body = body.replace("</head>", FONTS + NAV_CSS + "</head>", 1)
+    return re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + nav, body, count=1)
+
+
 def build_notebook(src, exporter):
     rel = src.relative_to(ROOT)
     nb = nbformat.read(src, as_version=4)
-    title = notebook_title(nb, src.stem)
-    body, _ = exporter.from_notebook_node(nb, resources={"metadata": {"name": title}})
     nav = nav_bar(2, [("Open in Colab", COLAB + rel.as_posix()),
                       ("Download notebook", f"../../{rel.as_posix()}"),
                       ("View on GitHub", GITHUB + rel.as_posix())])
-    body = link_ipynb_to_html(body)            # before the navigation bar, whose links stay as they are
-    body = body.replace("</head>", FONTS + NAV_CSS + "</head>", 1)
-    body = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + nav, body, count=1)
+    body = notebook_page(nb, notebook_title(nb, src.stem), nav, exporter)
     dest = OUT / rel.with_suffix(".html")
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(body, encoding="utf-8")
+    return dest
+
+
+def build_solution(lab, key, exporter):
+    # Solved lab: only the HTML page is published; the solved notebook stays in instructor/ (git-ignored)
+    nb = nbformat.read(ROOT / key, as_version=4)
+    title = notebook_title(nb, lab.stem)
+    if "solution" not in title.lower():
+        title += " · Solutions"
+    nav = nav_bar(2, [("Lab (student version)", f"../{lab.with_suffix('.html').as_posix()}"),
+                      ("Open lab in Colab", COLAB + lab.as_posix())])
+    nav += ('<div style="font-family: \'IBM Plex Sans\', Arial, sans-serif; background: #fbeee6; color: #7a3410; '
+            'padding: 10px 24px; font-size: 15px;"><strong>Solutions.</strong> All TODOs solved and executed. '
+            'Try the lab yourself before reading them.</div>\n')
+    dest = OUT / "solutions" / f"{lab.stem}_solutions.html"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(notebook_page(nb, title, nav, exporter), encoding="utf-8")
     return dest
 
 
@@ -156,6 +181,11 @@ def main():
             pages.append(build_notebook(src, exporter))
         for src in sorted((ROOT / folder).glob("*.md")):
             pages.append(build_markdown(src))
+    for lab, key in SOLUTIONS.items():
+        if (ROOT / key).exists():
+            pages.append(build_solution(Path(lab), key, exporter))
+        else:
+            print(f"{key} not found: solution page for {lab} left as it is")
     build_index()
     (ROOT / ".nojekyll").touch()
     for p in pages:

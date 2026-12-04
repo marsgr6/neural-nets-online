@@ -4,7 +4,7 @@
 
 This sheet collects the practical rules used throughout the course. The first part covers moving from toy problems (XOR, the star, two moons) to real data; the second part is a symptom → check → fix table for training problems. Where a rule comes from a measurement in the course, the notebook is named. The remaining rules are common starting points, not laws: treat each one as a default to be checked on your own validation data.
 
-Related material: `week2/03_how_networks_learn.ipynb` (optimizers, schedules, batch size, initialization, seeds), `week2/04_mlp_validation_and_hpo.ipynb` (pipelines, cross-validation, nested CV), `labs/leakage_lab.ipynb` (leakage), `labs/star_origami_lab.ipynb` (representation vs. optimization).
+Related material: [`week2/03_how_networks_learn.ipynb`](../week2/03_how_networks_learn.ipynb) (optimizers, schedules, batch size, initialization, seeds), [`week2/04_mlp_validation_and_hpo.ipynb`](../week2/04_mlp_validation_and_hpo.ipynb) (pipelines, cross-validation, nested CV), [`labs/leakage_lab.ipynb`](leakage_lab.ipynb) (leakage), [`labs/star_origami_lab.ipynb`](star_origami_lab.ipynb) (representation vs. optimization).
 
 ---
 
@@ -20,7 +20,7 @@ Related material: `week2/03_how_networks_learn.ipynb` (optimizers, schedules, ba
 1. **Look at the data first.** Histogram every feature, plot pairs, count missing values and duplicates, check units and ranges. Networks cannot take `NaN` and train poorly on features with very different scales.
 2. **Fit a baseline first.** A logistic or linear regression and a random forest (or gradient boosting) take minutes. A network is worth its cost only if it beats them on the same validation design. If the baselines are near chance, the problem may be hard or the features uninformative; a network rarely rescues that.
 3. **Check the class balance.** The star has 17% positives, and "always outside" already scores 83% accuracy with IoU = 0. Real data can be 1:100. Use metrics that expose the minority class (recall, F1, PR-AUC, IoU) and consider class weights or resampling of the training folds; increase weights moderately and check their effect on validation data.
-4. **Check for leakage** before believing a good score: is every input available at prediction time, and was every fitted step fitted on training data only? (`labs/leakage_lab.ipynb`.)
+4. **Check for leakage** before believing a good score: is every input available at prediction time, and was every fitted step fitted on training data only? ([`labs/leakage_lab.ipynb`](leakage_lab.ipynb).)
 
 ### A2. Architecture: start simple, add complexity only when needed
 
@@ -146,7 +146,7 @@ Final rule: *the architecture decides what can be represented; the training deci
 | Many more parameters than training examples? | Smaller model, dropout, L2, early stopping, more data | The model memorizes the training set. |
 | No validation curve? | `validation_data=...` and early stopping | Without it overfitting is invisible. |
 | Validation data from a different distribution? | Check how the split was made (time, groups) | A large gap can also mean the validation set is different, not that the model overfits. |
-| Validation score much *higher* than plausible? | Look for leakage | See `labs/leakage_lab.ipynb`. |
+| Validation score much *higher* than plausible? | Look for leakage | See [`labs/leakage_lab.ipynb`](leakage_lab.ipynb). |
 
 *Rule:* if training performance is much better than validation performance, regularize or add data; if validation performance is suspiciously good, look for leakage.
 

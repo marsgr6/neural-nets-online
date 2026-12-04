@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural Networks Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+
+<style>
+.nno-nav { font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; font-size: 14px;
+  background: #16191f; color: #e8ebf0; padding: 10px 24px; display: flex; flex-wrap: wrap;
+  gap: 6px 22px; align-items: center; position: sticky; top: 0; z-index: 100; }
+.nno-nav .brand { font-family: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .03em; margin-right: auto; }
+.nno-nav a { color: #9cc3f5; text-decoration: none; }
+.nno-nav a:hover { text-decoration: underline; }
+</style>
+
+<style>
+:root { --bg: #f6f7f9; --paper: #fff; --fg: #16191f; --fg2: #4a515e; --line: #dde1e7;
+  --accent: #2a6fc4; --code-bg: #eef1f5; }
+@media (prefers-color-scheme: dark) { :root { --bg: #12151a; --paper: #191d24; --fg: #e8ebf0;
+  --fg2: #b4bbc7; --line: #2c323c; --accent: #6ea8ef; --code-bg: #232933; color-scheme: dark; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: "IBM Plex Sans", "Helvetica Neue",
+  Arial, sans-serif; font-size: 16px; line-height: 1.6; }
+main { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; }
+h1, h2, h3 { font-family: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif; line-height: 1.2; }
+h1 { font-size: 40px; margin: 8px 0 16px; }
+h2 { font-size: 26px; margin-top: 40px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+a { color: var(--accent); }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 12px 0 20px; font-size: 15px; background: var(--paper); }
+th, td { border: 1px solid var(--line); padding: 7px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code-bg); }
+code { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: .9em; background: var(--code-bg);
+  padding: 1px 4px; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 12px; overflow-x: auto; }
+pre code { padding: 0; }
+blockquote { margin: 12px 0; padding: 4px 16px; border-left: 3px solid var(--accent); color: var(--fg2); }
+</style>
+</head>
+<body>
+<nav class="nno-nav"><a class="brand" href="index.html" style="color:#e8ebf0">Neural Networks Online</a><a href="manual/manual.html">Companion manual</a><a href="https://github.com/marsgr6/neural-nets-online">GitHub repository</a></nav>
+<main>
+<h1>Neural Networks Online</h1>
+<p>A four-week course on artificial neural networks, from the single neuron to transformers, with Python and Keras 3. Each week combines lecture notebooks, a hands-on lab, an assignment and the matching chapters of a companion manual.</p>
+<p>The course has two layers:</p>
+<ul>
+<li><strong>Applied:</strong> multilayer perceptrons for classification and regression, hyperparameter optimization, convolutional networks, recurrent networks, transformers, SAITS for time-series imputation, autoencoders, GANs and transfer learning.</li>
+<li><strong>How networks actually work:</strong> what a ReLU network computes (folds and flat regions), why the smallest network that can represent a solution is usually the hardest to train, why depth needs residual connections, and how data leakage produces results that do not hold. The star-shaped region lab is the common thread.</li>
+</ul>
+<p>Instructor solutions for the labs are kept outside this repository.</p>
+<p>This is the English edition of <a href="https://github.com/marsgr6/rna-online">rna-online</a> (Spanish), revised and extended.</p>
+<h2>Instructor</h2>
+<p><a href="https://sitios.udla.edu.ec/direccion-investigacion-vinculacion/grupos-de-investigacion/si2lab/">Mario González</a> · <a href="https://scholar.google.co.uk/citations?user=cmuZCwsAAAAJ&amp;hl=en">Google Scholar</a></p>
+<h2>How to work</h2>
+<ul>
+<li>Read any notebook as a web page on the <a href="index.html">course site</a> (the HTML links below), open it in <strong>Google Colab</strong> (each notebook loads its data from this repository), or clone the repository and run it locally.</li>
+<li>Code targets Python 3.12, Keras 3 (TensorFlow backend) and scikit-learn ≥ 1.5. PyPOTS (PyTorch) is used for SAITS.</li>
+<li>Deep learning libraries change quickly. If a cell fails on a newer version, read the error message first; an AI assistant (e.g. Gemini in Colab) can help adapt the code.</li>
+</ul>
+<h2>Contents</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Week</th>
+<th>Lecture (HTML)</th>
+<th>Notebook</th>
+<th>Topics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><a href="html/week1/01_from_neurons_to_mlp.html">01 · From neurons to the MLP</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week1/01_from_neurons_to_mlp.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week1/01_from_neurons_to_mlp.ipynb">Colab</a></td>
+<td>McCulloch-Pitts neuron, activation functions, linear regression as a network, gradient descent, data scaling</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td><a href="html/week1/02_what_a_network_computes.html">02 · What a network computes</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week1/02_what_a_network_computes.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week1/02_what_a_network_computes.ipynb">Colab</a></td>
+<td>Two linear layers are one; a ReLU unit is a fold; XOR with two folds; flat regions; the width-1 trap</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><a href="html/week2/03_how_networks_learn.html">03 · How networks learn</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week2/03_how_networks_learn.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week2/03_how_networks_learn.ipynb">Colab</a></td>
+<td>Backpropagation, loss functions by task, optimizers, learning rate, initialization, variability across seeds</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td><a href="html/week2/04_mlp_validation_and_hpo.html">04 · Validation and hyperparameter optimization</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week2/04_mlp_validation_and_hpo.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week2/04_mlp_validation_and_hpo.ipynb">Colab</a></td>
+<td>Cross-validation, grid and random search, nested CV, feature importance, bounded regression</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><a href="html/week3/05_deep_networks.html">05 · Deep networks</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week3/05_deep_networks.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week3/05_deep_networks.ipynb">Colab</a></td>
+<td>Width vs. depth, vanishing gradients, dead ReLUs, residual connections, normalization, regularization, deep MLP on MNIST</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td><a href="html/week3/06_cnn_and_object_detection.html">06 · CNNs and object detection</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week3/06_cnn_and_object_detection.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week3/06_cnn_and_object_detection.ipynb">Colab</a></td>
+<td>Convolution, pooling, CNN classification, filters and activation maps, YOLO detection and tracking</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><a href="html/week4/07_recurrent_networks_time_series.html">07 · Recurrent networks for time series</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week4/07_recurrent_networks_time_series.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week4/07_recurrent_networks_time_series.ipynb">Colab</a></td>
+<td>RNN and LSTM; univariate, multivariate and multi-step forecasting</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td><a href="html/week4/08_text_lstm_transformers.html">08 · Text with LSTMs and transformers</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week4/08_text_lstm_transformers.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week4/08_text_lstm_transformers.ipynb">Colab</a></td>
+<td>Text preprocessing, LSTM classifier, attention and transformer encoder</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td><a href="html/week4/09_autoencoders_gans_transfer.html">09 · Autoencoders, GANs and transfer learning</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week4/09_autoencoders_gans_transfer.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week4/09_autoencoders_gans_transfer.ipynb">Colab</a></td>
+<td>Anomaly detection, GANs for data augmentation, fine-tuning pretrained models</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td><a href="html/week4/10_saits_transformers_time_series.html">10 · SAITS and transformers for time series</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/week4/10_saits_transformers_time_series.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/week4/10_saits_transformers_time_series.ipynb">Colab</a></td>
+<td>Missing-value imputation with SAITS, MLP with lags, transformers for forecasting</td>
+</tr>
+</tbody>
+</table>
+<h2>Labs</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Week</th>
+<th>Lab (HTML)</th>
+<th>Notebook</th>
+<th>Topics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">2–3</td>
+<td><a href="html/labs/star_origami_lab.html">The star: what is a network really doing?</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/labs/star_origami_lab.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/star_origami_lab.ipynb">Colab</a></td>
+<td>Shallow vs. deep networks, representation vs. optimization, residual connections. Week 2: Parts 1, 2, 5, 6. Week 3: Parts 3, 4</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><a href="html/labs/leakage_lab.html">Data leakage</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/labs/leakage_lab.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/leakage_lab.ipynb">Colab</a></td>
+<td>Target leakage, preprocessing before the split, temporal leakage</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td><a href="html/labs/colab_week1_classification_regression.html">Classification and regression (Colab)</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/labs/colab_week1_classification_regression.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week1_classification_regression.ipynb">Colab</a></td>
+<td>Wine and Diabetes datasets</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><a href="html/labs/colab_week2_hpo.html">Hyperparameter optimization (Colab)</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/labs/colab_week2_hpo.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week2_hpo.ipynb">Colab</a></td>
+<td>Cross-validation and grid search for MLPs</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><a href="html/labs/colab_week3_cnn_fashion_mnist.html">CNN on Fashion-MNIST (Colab)</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/labs/colab_week3_cnn_fashion_mnist.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week3_cnn_fashion_mnist.ipynb">Colab</a></td>
+<td>Image classification</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><a href="html/labs/colab_week4_lstm.html">LSTM for time series (Colab)</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/labs/colab_week4_lstm.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week4_lstm.ipynb">Colab</a></td>
+<td>Forecasting web visits</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><a href="html/labs/colab_week4_saits_transformers.html">SAITS and transformers (Colab)</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/labs/colab_week4_saits_transformers.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/labs/colab_week4_saits_transformers.ipynb">Colab</a></td>
+<td>Imputation and forecasting</td>
+</tr>
+</tbody>
+</table>
+<p>Reference: <a href="html/labs/nn_debugging_cheatsheet.html">Neural network debugging cheat sheet</a> (<a href="https://github.com/marsgr6/neural-nets-online/blob/main/labs/nn_debugging_cheatsheet.md">Markdown</a>).</p>
+<h2>Assignments</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Week</th>
+<th>Assignment (HTML)</th>
+<th>Notebook</th>
+<th>Topics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><a href="html/assignments/assignment_1.html">Assignment 1</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/assignments/assignment_1.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/assignments/assignment_1.ipynb">Colab</a></td>
+<td>Binary classification with an MLP (Breast Cancer)</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><a href="html/assignments/assignment_2.html">Assignment 2</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/assignments/assignment_2.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/assignments/assignment_2.ipynb">Colab</a></td>
+<td>Hyperparameter optimization; the smallest shallow star</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><a href="html/assignments/assignment_3.html">Assignment 3</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/assignments/assignment_3.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/assignments/assignment_3.ipynb">Colab</a></td>
+<td>CNN on MNIST or LSTM for time series; plain vs. residual deep networks</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><a href="html/assignments/assignment_4.html">Assignment 4</a></td>
+<td><a href="https://github.com/marsgr6/neural-nets-online/blob/main/assignments/assignment_4.ipynb">.ipynb</a> · <a href="https://colab.research.google.com/github/marsgr6/neural-nets-online/blob/main/assignments/assignment_4.ipynb">Colab</a></td>
+<td>SAITS imputation and transformers for time series</td>
+</tr>
+</tbody>
+</table>
+<h2>Companion manual</h2>
+<p><a href="manual/manual.html"><em>Good practices for neural network modeling</em></a> (<a href="manual/manual.pdf">PDF</a>): workflow, preprocessing, validation and leakage, what a network computes, width and depth, training, representation vs. optimization, deep networks, regularization, hyperparameter optimization, architectures by data type, debugging and reporting.</p>
+<h2>Further resources</h2>
+<ul>
+<li>B. Mehlig, <a href="https://arxiv.org/pdf/1901.05639">Machine learning with neural networks</a></li>
+<li>M. J. Pyrcz (2024), <em>Applied Machine Learning in Python: A Hands-on Guide with Code</em>, <a href="https://geostatsguy.github.io/MachineLearningDemos_Book/MachineLearning_ANN.html">e-book</a></li>
+<li><a href="https://www.youtube.com/playlist?list=PLC1qU-LWwrF64f4QKQT-Vg5Wr4qEE1Zxk">Stanford CS231n: Convolutional Neural Networks for Visual Recognition</a></li>
+<li><a href="https://github.com/PacktPublishing/Modern-Computer-Vision-with-PyTorch-2E">Modern Computer Vision with PyTorch</a></li>
+<li><a href="https://nnfs.io/neural_network_animations">Neural networks from scratch: animations</a></li>
+<li><a href="https://playground.tensorflow.org/">TensorFlow Playground</a> · <a href="https://alexlenail.me/NN-SVG/">NN-SVG</a> · <a href="https://netron.app/">Netron</a></li>
+<li><a href="https://www.jefkine.com/general/2016/09/05/backpropagation-in-convolutional-neural-networks/">Backpropagation in convolutional neural networks</a></li>
+</ul>
+</main>
+</body>
+</html>

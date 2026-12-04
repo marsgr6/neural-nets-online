@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural network debugging cheat sheet and rules of thumb for real problems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+
+<style>
+.nno-nav { font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; font-size: 14px;
+  background: #16191f; color: #e8ebf0; padding: 10px 24px; display: flex; flex-wrap: wrap;
+  gap: 6px 22px; align-items: center; position: sticky; top: 0; z-index: 100; }
+.nno-nav .brand { font-family: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .03em; margin-right: auto; }
+.nno-nav a { color: #9cc3f5; text-decoration: none; }
+.nno-nav a:hover { text-decoration: underline; }
+</style>
+
+<style>
+:root { --bg: #f6f7f9; --paper: #fff; --fg: #16191f; --fg2: #4a515e; --line: #dde1e7;
+  --accent: #2a6fc4; --code-bg: #eef1f5; }
+@media (prefers-color-scheme: dark) { :root { --bg: #12151a; --paper: #191d24; --fg: #e8ebf0;
+  --fg2: #b4bbc7; --line: #2c323c; --accent: #6ea8ef; --code-bg: #232933; color-scheme: dark; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: "IBM Plex Sans", "Helvetica Neue",
+  Arial, sans-serif; font-size: 16px; line-height: 1.6; }
+main { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; }
+h1, h2, h3 { font-family: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif; line-height: 1.2; }
+h1 { font-size: 40px; margin: 8px 0 16px; }
+h2 { font-size: 26px; margin-top: 40px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+a { color: var(--accent); }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 12px 0 20px; font-size: 15px; background: var(--paper); }
+th, td { border: 1px solid var(--line); padding: 7px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code-bg); }
+code { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: .9em; background: var(--code-bg);
+  padding: 1px 4px; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 12px; overflow-x: auto; }
+pre code { padding: 0; }
+blockquote { margin: 12px 0; padding: 4px 16px; border-left: 3px solid var(--accent); color: var(--fg2); }
+</style>
+</head>
+<body>
+<nav class="nno-nav"><a class="brand" href="../../index.html" style="color:#e8ebf0">Neural Networks Online</a><a href="../../index.html">Course index</a><a href="../../labs/nn_debugging_cheatsheet.md">Download Markdown</a><a href="https://github.com/marsgr6/neural-nets-online/blob/main/labs/nn_debugging_cheatsheet.md">View on GitHub</a></nav>
+<main>
+<h1>Neural network debugging cheat sheet and rules of thumb for real problems</h1>
+<p><strong>Neural Networks Online · reference sheet (Weeks 2–4)</strong></p>
+<p>This sheet collects the practical rules used throughout the course. The first part covers moving from toy problems (XOR, the star, two moons) to real data; the second part is a symptom → check → fix table for training problems. Where a rule comes from a measurement in the course, the notebook is named. The remaining rules are common starting points, not laws: treat each one as a default to be checked on your own validation data.</p>
+<p>Related material: <a href="../week2/03_how_networks_learn.html"><code>week2/03_how_networks_learn.ipynb</code></a> (optimizers, schedules, batch size, initialization, seeds), <a href="../week2/04_mlp_validation_and_hpo.html"><code>week2/04_mlp_validation_and_hpo.ipynb</code></a> (pipelines, cross-validation, nested CV), <a href="leakage_lab.html"><code>labs/leakage_lab.ipynb</code></a> (leakage), <a href="star_origami_lab.html"><code>labs/star_origami_lab.ipynb</code></a> (representation vs. optimization).</p>
+<hr />
+<h2>Part A · Rules of thumb for real problems</h2>
+<h3>A1. Start with the data, not the model</h3>
+<table>
+<thead>
+<tr>
+<th>Toy problem (star, XOR)</th>
+<th>Real problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The true function is known</td>
+<td>The function is unknown and the data are messy</td>
+</tr>
+<tr>
+<td>2 clean inputs, exact labels</td>
+<td>Tens to thousands of features, label noise, missing values, drift</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>Look at the data first.</strong> Histogram every feature, plot pairs, count missing values and duplicates, check units and ranges. Networks cannot take <code>NaN</code> and train poorly on features with very different scales.</li>
+<li><strong>Fit a baseline first.</strong> A logistic or linear regression and a random forest (or gradient boosting) take minutes. A network is worth its cost only if it beats them on the same validation design. If the baselines are near chance, the problem may be hard or the features uninformative; a network rarely rescues that.</li>
+<li><strong>Check the class balance.</strong> The star has 17% positives, and "always outside" already scores 83% accuracy with IoU = 0. Real data can be 1:100. Use metrics that expose the minority class (recall, F1, PR-AUC, IoU) and consider class weights or resampling of the training folds; increase weights moderately and check their effect on validation data.</li>
+<li><strong>Check for leakage</strong> before believing a good score: is every input available at prediction time, and was every fitted step fitted on training data only? (<a href="leakage_lab.html"><code>labs/leakage_lab.ipynb</code></a>.)</li>
+</ol>
+<h3>A2. Architecture: start simple, add complexity only when needed</h3>
+<p>The star lab shows that a shallow network <em>can represent</em> a star but that the default training recipe does not find it, while a small deep network finds it with the same recipe. On real data, follow this order:</p>
+<ol>
+<li>One hidden layer of 64–256 ReLU units. This is the baseline network.</li>
+<li>If it underfits (training and validation error both high), add a second or third layer.</li>
+<li>Tabular data: compare with gradient boosting (XGBoost, LightGBM, CatBoost) before going deeper; on small and medium tabular data sets boosting is often as good or better.</li>
+<li>Images: use a CNN, not an MLP on raw pixels (Week 3).</li>
+<li>Text and sequences: use an LSTM or a transformer (Week 4).</li>
+</ol>
+<p>Further defaults:</p>
+<ul>
+<li><strong>Width vs. depth.</strong> Width adds simultaneous folds; depth composes them (Week 3). With little data, prefer the smaller model and stronger regularization; deep networks need more data or strong priors (pretraining, convolution).</li>
+<li><strong>Normalization.</strong> BatchNorm (or LayerNorm in transformers) usually helps deeper networks train. It is rarely needed for one or two hidden layers, and with very small batches the batch statistics are noisy.</li>
+<li><strong>Residual connections.</strong> Essential for deep stacks: in the star lab, plain 10-block networks often collapse to a constant output while residual ones train (Week 3). Little benefit for 2–3 layers.</li>
+<li><strong>Activation.</strong> ReLU by default; GELU or SiLU are common in transformers; sigmoid and tanh belong in output layers and gates, not in deep stacks of hidden layers.</li>
+</ul>
+<h3>A3. Optimization: the settings that matter most</h3>
+<table>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Common starting point</th>
+<th>When to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning rate</td>
+<td>Adam, <code>1e-3</code></td>
+<td>Loss diverges or becomes <code>NaN</code>: divide by 10. Loss falls very slowly: multiply by 3. Tune it first; its good range depends on the optimizer (<code>03_how_networks_learn</code>, Section 5).</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td>Cosine decay, or <code>ReduceLROnPlateau</code></td>
+<td>Validation loss noisy at the end of training: decay the rate.</td>
+</tr>
+<tr>
+<td>Batch size</td>
+<td>32–128</td>
+<td>Larger batches need a larger learning rate or more epochs to make the same progress.</td>
+</tr>
+<tr>
+<td>Epochs</td>
+<td>Generous maximum + <code>EarlyStopping(patience=10–20, restore_best_weights=True)</code></td>
+<td>Let early stopping choose; remember that the stopping epoch was chosen on validation data.</td>
+</tr>
+<tr>
+<td>Optimizer</td>
+<td>Adam; AdamW when using weight decay</td>
+<td>SGD with momentum is competitive when well tuned, especially for CNNs.</td>
+</tr>
+<tr>
+<td>Weight decay / L2</td>
+<td><code>1e-4</code> to <code>1e-3</code></td>
+<td>Increase if training performance is much better than validation performance.</td>
+</tr>
+<tr>
+<td>Initialization</td>
+<td>Keras defaults (Glorot uniform, zero bias); He for deep ReLU stacks</td>
+<td>Low-dimensional inputs: zero biases put every first-layer crease through the origin; random biases spread them (<code>03_how_networks_learn</code>, Section 9; star lab).</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">callbacks = [
+    keras.callbacks.EarlyStopping(monitor=&quot;val_loss&quot;, patience=20, restore_best_weights=True),
+    keras.callbacks.ReduceLROnPlateau(monitor=&quot;val_loss&quot;, factor=0.2, patience=5, min_lr=1e-6),
+]
+</code></pre>
+<h3>A4. Regularization: fight overfitting in this order</h3>
+<ol>
+<li><strong>More data</strong> (or data augmentation for images, audio and text).</li>
+<li><strong>Early stopping</strong>: the cheapest regularizer.</li>
+<li><strong>Weight decay / L2</strong>: <code>kernel_regularizer=keras.regularizers.l2(1e-4)</code> or AdamW.</li>
+<li><strong>Dropout</strong> 0.2–0.5 after hidden dense layers.</li>
+<li><strong>A smaller model.</strong></li>
+</ol>
+<p>Diagnosis: training accuracy 99% and validation 80% indicates overfitting (regularize, get data). Both around 70% indicates underfitting (larger model, longer training, better features), unless 70% is the best the inputs allow.</p>
+<h3>A5. The real-world checklist</h3>
+<ol>
+<li><strong>Split first.</strong> Train/validation/test (e.g. 60/20/20), stratified for classification; by time for time series; by group when rows share a source (patient, cell, batch). Do not touch the test set until the end.</li>
+<li><strong>Clean</strong> using training statistics: impute missing values, handle outliers (clip or transform long tails), remove duplicates across the split.</li>
+<li><strong>Scale</strong> inside a <code>Pipeline</code> (or a Keras <code>Normalization</code> layer adapted on the training data). Images: divide by 255. Leave one-hot columns unscaled.</li>
+<li><strong>Baseline</strong>: logistic/linear regression and a tree ensemble. Record their validation scores.</li>
+<li><strong>Simple network</strong>: one hidden layer of 128 units, Adam <code>1e-3</code>, batch 64, early stopping.</li>
+<li><strong>Diagnose with curves</strong>: training and validation loss per epoch (see Part B).</li>
+<li><strong>Tune few things</strong>: learning rate first, then size and regularization. Use random search or a tuner; tune on validation folds, not on the test set.</li>
+<li><strong>Report correctly</strong>: the metric that matches the goal (PR-AUC or F1 for rare positives, MAE for values), the validation design, and mean ± SD over seeds (and folds). Use the test set once.</li>
+</ol>
+<h3>A6. When not to use a neural network</h3>
+<p>Prefer gradient boosting or a linear model when the data are tabular with fewer than roughly 100k rows and a moderate number of features, when you need a fast, cheap and stable baseline, or when interpretability requirements favour a simpler model. Networks are the default for images, audio, text and other high-dimensional signals, for very large data sets, and when you need learned embeddings or transfer learning.</p>
+<h3>A7. From the star to real data</h3>
+<table>
+<thead>
+<tr>
+<th>Observation in the star lab</th>
+<th>Real-world counterpart</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The default recipe plateaus at a pentagon although the network can represent a star</td>
+<td>A model stuck at a mediocre solution</td>
+<td>Change the training (initialization, learning-rate schedule, restarts), not only the architecture</td>
+</tr>
+<tr>
+<td>Bias initialization decided where the first creases could start</td>
+<td>Poor initialization for the input geometry</td>
+<td>Check the initialization; scale inputs; consider random biases for low-dimensional inputs</td>
+</tr>
+<tr>
+<td>32 units passed on some seeds only; 48–64 on every seed</td>
+<td>Results that depend on the seed</td>
+<td>Report mean ± SD over seeds; restarts are a legitimate tool if the selection uses validation data</td>
+</tr>
+<tr>
+<td>"Always outside" scores ≈ 83% accuracy with IoU = 0</td>
+<td>Imbalance hides failure</td>
+<td>Use metrics that expose the minority class</td>
+</tr>
+<tr>
+<td>Plain deep stacks collapse, residual ones train (Week 3)</td>
+<td>Deep model worse than shallow</td>
+<td>Add residual connections and normalization; check the gradient norms</td>
+</tr>
+</tbody>
+</table>
+<p>Final rule: <em>the architecture decides what can be represented; the training decides what is found; the data decide what is worth finding.</em> On real projects, most of the time goes to data preparation and validation design.</p>
+<hr />
+<h2>Part B · Debugging cheat sheet: symptom → check → fix</h2>
+<h3>B1. "The decision boundary is too simple"</h3>
+<p><em>Symptom:</em> the model draws a convex blob (circle, pentagon) when the data form a star, moons or a spiral; the metric plateaus.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If true, try</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One hidden layer, all output weights $\ge 0$? <code>model.layers[-1].get_weights()[0]</code></td>
+<td>Check that training can produce negative output weights; try other seeds or initializations</td>
+<td>With a single ReLU layer and non-negative output weights the output logit is a convex function of the input, so the region where it is <em>below</em> a threshold is convex. A non-convex positive region (a star) needs mixed-sign output weights.</td>
+</tr>
+<tr>
+<td>Biases initialized at zero with low-dimensional inputs?</td>
+<td><code>bias_initializer=keras.initializers.RandomUniform(-1, 1)</code> (input scaled to about $[-1, 1]$)</td>
+<td>Zero bias puts every first-layer crease through the origin at the start (<code>03_how_networks_learn</code>, Section 9).</td>
+</tr>
+<tr>
+<td>Constant learning rate, short training?</td>
+<td>Higher initial rate with cosine decay; more epochs; several restarts</td>
+<td>In the star lab, initialization and schedule matter more than width alone.</td>
+</tr>
+<tr>
+<td>Large class weight on the positive class?</td>
+<td>Reduce it, compare on validation IoU/F1</td>
+<td>A heavy positive weight rewards large blobs that cover every positive point.</td>
+</tr>
+<tr>
+<td>Too few units?</td>
+<td>Increase width (with the fixes above), or add depth</td>
+<td>Each ReLU adds one straight crease in the first layer.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Rule:</em> if the architecture can represent the answer but training does not find it, change the training before changing the model.</p>
+<h3>B2. "The network is not learning at all"</h3>
+<p><em>Symptom:</em> the loss is flat from the start; accuracy equals the majority-class rate; predictions are almost constant.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If true, try</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Most ReLU outputs are zero? <code>(activations == 0).mean() &gt; 0.9</code></td>
+<td>Lower the learning rate; check the initialization; Leaky ReLU</td>
+<td>"Dead" ReLUs have zero gradient and stop learning.</td>
+</tr>
+<tr>
+<td>Loss equals the entropy of the labels?</td>
+<td>Compare with $-\bar y \log \bar y - (1-\bar y)\log(1-\bar y)$</td>
+<td>The network outputs the class prior everywhere (the collapse seen in plain deep stacks, Week 3).</td>
+</tr>
+<tr>
+<td>Sigmoid or tanh in many hidden layers?</td>
+<td>Use ReLU (or GELU) in hidden layers</td>
+<td>Saturated activations give vanishing gradients.</td>
+</tr>
+<tr>
+<td>Inputs unscaled (feature means or SDs far from 0 and 1)?</td>
+<td>Standardize, fitting the scaler on training data</td>
+<td>Large inputs saturate units and distort the loss surface.</td>
+</tr>
+<tr>
+<td>Labels shuffled or misaligned with inputs?</td>
+<td>Check a few <code>(x, y)</code> pairs by hand; try to overfit 10 examples</td>
+<td>A network that cannot overfit a tiny subset has a bug.</td>
+</tr>
+<tr>
+<td>Output activation and loss mismatched?</td>
+<td>sigmoid + <code>binary_crossentropy</code>; softmax + <code>(sparse_)categorical_crossentropy</code>; linear output + <code>from_logits=True</code></td>
+<td>See <code>03_how_networks_learn</code>, Section 4.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Rule:</em> no gradient, no learning. Check activations, gradient norms and the loss–output pairing first.</p>
+<h3>B3. "The loss becomes NaN or explodes"</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If true, try</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning rate too high?</td>
+<td>Divide by 10; add warmup</td>
+<td>Steps overshoot and grow.</td>
+</tr>
+<tr>
+<td><code>inf</code>/<code>NaN</code> in the data?</td>
+<td><code>np.isfinite(X).all()</code></td>
+<td>One bad value propagates.</td>
+</tr>
+<tr>
+<td>Very deep network or recurrent network?</td>
+<td>Gradient clipping: <code>keras.optimizers.Adam(clipnorm=1.0)</code></td>
+<td>Gradients can grow through many layers or time steps.</td>
+</tr>
+<tr>
+<td>Custom loss with <code>log</code> or division?</td>
+<td>Add a small epsilon; use built-in losses with <code>from_logits=True</code></td>
+<td>Numerical overflow.</td>
+</tr>
+</tbody>
+</table>
+<h3>B4. "Training accuracy 99%, validation accuracy 60%"</h3>
+<p><em>Symptom:</em> overfitting.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If true, try</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many more parameters than training examples?</td>
+<td>Smaller model, dropout, L2, early stopping, more data</td>
+<td>The model memorizes the training set.</td>
+</tr>
+<tr>
+<td>No validation curve?</td>
+<td><code>validation_data=...</code> and early stopping</td>
+<td>Without it overfitting is invisible.</td>
+</tr>
+<tr>
+<td>Validation data from a different distribution?</td>
+<td>Check how the split was made (time, groups)</td>
+<td>A large gap can also mean the validation set is different, not that the model overfits.</td>
+</tr>
+<tr>
+<td>Validation score much <em>higher</em> than plausible?</td>
+<td>Look for leakage</td>
+<td>See <a href="leakage_lab.html"><code>labs/leakage_lab.ipynb</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Rule:</em> if training performance is much better than validation performance, regularize or add data; if validation performance is suspiciously good, look for leakage.</p>
+<h3>B5. "The deep network is worse than the shallow one"</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If true, try</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No residual connections in a deep stack?</td>
+<td>Residual blocks $y = x + f(x)$</td>
+<td>The Jacobian of a residual block is $I + f'(x)$, so the gradient reaches early layers (Week 3).</td>
+</tr>
+<tr>
+<td>Deep stack without normalization?</td>
+<td><code>Dense → BatchNormalization → ReLU</code></td>
+<td>Normalization usually stabilizes deep training.</td>
+</tr>
+<tr>
+<td>Glorot initialization in a deep ReLU stack?</td>
+<td><code>kernel_initializer="he_normal"</code></td>
+<td>He initialization keeps the activation scale constant through ReLU layers (<code>03_how_networks_learn</code>, Section 9.3).</td>
+</tr>
+<tr>
+<td>Same learning rate as the shallow model?</td>
+<td>Lower it or add warmup</td>
+<td>Deeper models often need a smaller or warmed-up learning rate.</td>
+</tr>
+<tr>
+<td>Bottleneck layer narrower than the input?</td>
+<td>Widen it</td>
+<td>A narrow layer can discard information that later layers cannot recover (Week 3).</td>
+</tr>
+</tbody>
+</table>
+<p><em>Rule:</em> depth needs trainability aids (residual connections, normalization, suitable initialization); one or two hidden layers rarely do.</p>
+<h3>B6. "The loss goes down but the result looks wrong"</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If true, try</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Few training points near the decision boundary?</td>
+<td>More data in that region</td>
+<td>Gradient descent only fits where there are data.</td>
+</tr>
+<tr>
+<td>Accuracy is the only metric under imbalance?</td>
+<td>IoU, F1, PR-AUC, per-class recall</td>
+<td>Accuracy can be high while the minority class is missed.</td>
+</tr>
+<tr>
+<td>MSE used for classification?</td>
+<td>Binary or categorical cross-entropy</td>
+<td>With a sigmoid output the MSE gradient vanishes when the prediction is confidently wrong.</td>
+</tr>
+<tr>
+<td>One seed only?</td>
+<td>Several seeds; mean ± SD</td>
+<td>The single run may be unrepresentative.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Rule:</em> the loss is not the goal. For 2D problems, always plot the decision surface; for real problems, look at the errors.</p>
+<h3>Universal debugging workflow</h3>
+<ol>
+<li><strong>Look at the data.</strong> Is the problem learnable from these inputs? Fit a baseline.</li>
+<li><strong>Overfit a tiny subset</strong> (10–100 examples). If the network cannot, there is a bug in data, labels, loss or output layer.</li>
+<li><strong>Start simple</strong>: one hidden layer, default optimizer, no tricks.</li>
+<li><strong>Inspect</strong> predictions on a few examples (constant? <code>NaN</code>?), activations (dead units?) and gradient norms (zero? huge?).</li>
+<li><strong>Add complexity one change at a time</strong> (width, depth, normalization, residual connections, regularization), checking validation performance after each.</li>
+<li><strong>Always plot</strong>: loss curves, decision surface (2D), confusion matrix, predicted vs. observed.</li>
+<li><strong>Repeat over seeds</strong> before concluding.</li>
+</ol>
+<h3>Code snippets</h3>
+<pre><code class="language-python">import numpy as np
+import keras
+import tensorflow as tf
+
+# 1. Signs of the output weights (one hidden layer)
+w_out = model.layers[-1].get_weights()[0].ravel()
+print(f&quot;negative output weights: {(w_out &lt; 0).sum()}/{w_out.size}&quot;)
+
+# 2. Fraction of inactive ReLU outputs in a hidden layer
+probe = keras.Model(model.inputs, model.get_layer(&quot;hidden&quot;).output)
+h = probe.predict(X_train, verbose=0)
+print(f&quot;fraction of zero activations: {(h == 0).mean():.2f}&quot;)
+print(f&quot;units never active on the training data: {(h.max(axis=0) == 0).sum()}&quot;)
+
+# 3. Gradient norm per weight tensor (TensorFlow backend)
+loss_fn = keras.losses.BinaryCrossentropy()
+with tf.GradientTape() as tape:
+    loss = loss_fn(y_train[:256], model(X_train[:256], training=True))
+grads = tape.gradient(loss, model.trainable_variables)
+for v, g in zip(model.trainable_variables, grads):
+    print(f&quot;{v.path:40s} {float(tf.norm(g)):.2e}&quot;)   # ~0 everywhere: no learning; very large: exploding
+
+# 4. Decision surface for 2D inputs
+xx, yy = np.meshgrid(np.linspace(-1, 1, 300), np.linspace(-1, 1, 300))
+Z = model.predict(np.c_[xx.ravel(), yy.ravel()], verbose=0).reshape(xx.shape)
+plt.contourf(xx, yy, Z, levels=20, cmap=&quot;coolwarm&quot;); plt.contour(xx, yy, Z, levels=[0.5], colors=&quot;k&quot;)
+plt.scatter(X[:, 0], X[:, 1], c=y, s=2, cmap=&quot;coolwarm&quot;); plt.gca().set_aspect(&quot;equal&quot;); plt.show()
+</code></pre>
+<h3>Starting points by problem type</h3>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Normalization</th>
+<th>Residual connections</th>
+<th>Class weights</th>
+<th>Learning rate (Adam)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One hidden layer, 2D non-convex toy problem</td>
+<td>Not needed</td>
+<td>No</td>
+<td>Avoid large values</td>
+<td><code>1e-2</code> with a decaying schedule</td>
+</tr>
+<tr>
+<td>MLP with 3+ hidden layers</td>
+<td>Usually helpful</td>
+<td>Yes if deeper than ~4 layers</td>
+<td>If imbalanced; moderate</td>
+<td><code>1e-3</code></td>
+</tr>
+<tr>
+<td>Image CNN</td>
+<td>BatchNorm</td>
+<td>Yes (ResNet-style)</td>
+<td>Rarely</td>
+<td><code>1e-3</code> with a schedule</td>
+</tr>
+<tr>
+<td>Severe imbalance (1:100)</td>
+<td>As for the architecture</td>
+<td>As for the architecture</td>
+<td>Yes, tuned on validation PR-AUC; or resample the training folds</td>
+<td>As for the architecture</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Golden rule:</strong> if your model can represent the answer but does not learn it, the problem is optimization. Change the training, not only the model.</p>
+<h3>Further reading</h3>
+<ul>
+<li>Karpathy, A. (2019). <em>A Recipe for Training Neural Networks</em>. https://karpathy.github.io/2019/04/25/recipe/</li>
+<li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep Learning</em>, chapter 11 (Practical methodology). MIT Press.</li>
+<li>Grinsztajn, L., Oyallon, E., &amp; Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? <em>NeurIPS Datasets and Benchmarks</em>.</li>
+<li>Santurkar, S., Tsipras, D., Ilyas, A., &amp; Madry, A. (2018). How does batch normalization help optimization? <em>NeurIPS</em>.</li>
+<li>Stanford CS231n, <em>Neural Networks Part 3: Learning and Evaluation</em>. https://cs231n.github.io/neural-networks-3/</li>
+</ul>
+</main>
+</body>
+</html>

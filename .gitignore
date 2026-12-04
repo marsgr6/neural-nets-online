@@ -8,3 +8,5 @@ __pycache__/
 runs/
 *.zip
 manual/manual_print.html
+tracked.mp4
+**/tracked.mp4
